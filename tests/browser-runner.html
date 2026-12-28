@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CIN &amp; LLPIN Checker — Browser Test Runner</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 24px auto; padding: 0 16px; color: #182230; background: #f8f9fb; }
+    h1 { font-size: 1.4rem; margin-bottom: 4px; }
+    #summary { font-weight: 600; margin: 12px 0; padding: 10px 14px; border-radius: 6px; border: 1px solid #e4e7ec; background: #fff; }
+    #summary.pass { border-color: #abefc6; background: #ecfdf3; color: #067647; }
+    #summary.fail { border-color: #fecdca; background: #fef3f2; color: #b42318; }
+    ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+    li { padding: 8px 12px; border-radius: 6px; font-size: 0.9rem; background: #fff; border: 1px solid #e4e7ec; }
+    li.pass { border-left: 4px solid #067647; }
+    li.fail { border-left: 4px solid #b42318; background: #fef3f2; color: #b42318; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "node:test": "./browser-test-shim.js",
+        "node:assert/strict": "./browser-assert-shim.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <h1>Browser Execution of <code>tests/validator.test.js</code></h1>
+  <p>Executes the exact same Node.js test file directly in the browser's ES module engine via import maps.</p>
+  <div id="summary">Running tests…</div>
+  <ul id="results"></ul>
+  <script type="module">
+    import { runAllTests } from './browser-test-shim.js';
+    await import('./validator.test.js');
+    const outcome = await runAllTests();
+    const summaryEl = document.getElementById('summary');
+    summaryEl.textContent = `Executed ${outcome.total} tests — ${outcome.passed} passed, ${outcome.failed} failed (${outcome.durationMs} ms)`;
+    summaryEl.className = outcome.failed === 0 ? 'pass' : 'fail';
+    const list = document.getElementById('results');
+    for (const r of outcome.items) {
+      const li = document.createElement('li');
+      li.className = r.ok ? 'pass' : 'fail';
+      li.textContent = `${r.ok ? 'PASS' : 'FAIL'} — ${r.suite} › ${r.name}${r.error ? `: ${r.error}` : ''}`;
+      list.appendChild(li);
+    }
+  </script>
+</body>
+</html>

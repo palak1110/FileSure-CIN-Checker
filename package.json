@@ -1,0 +1,14 @@
+{
+  "name": "filesure-cin-checker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Independent browser-based Indian CIN & LLPIN format validator and decoder (FileSure take-home assignment).",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/validator.test.js",
+    "start": "node scripts/serve.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

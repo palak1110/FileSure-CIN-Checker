@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Validate and decode Indian Corporate Identity Numbers (CIN) and LLP Identification Numbers (LLPIN) locally in your browser.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';">
+  <title>CIN &amp; LLPIN Checker — Format Validator &amp; Decoder</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">CIN &amp; LLPIN Checker</span>
+      </div>
+      <span class="header-tag">Independent Utility · Local Validation</span>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-content">
+    <section class="intro-section" aria-labelledby="page-title">
+      <h1 id="page-title" class="page-title">CIN &amp; LLPIN Checker</h1>
+      <p class="page-subtitle">
+        Validate and decode Indian Corporate Identity Numbers (CINs) and Limited Liability Partnership Identification Numbers (LLPINs) in bulk. All checks run locally in your browser—entered identifiers are never sent to any external server.
+      </p>
+      <div class="disclaimer-bar" role="note">
+        <strong>Format check only:</strong> This tool validates and decodes identification number formats. It does not verify whether an entity is registered, active or legally compliant with the Ministry of Corporate Affairs.
+      </div>
+    </section>
+
+    <section class="panel input-panel" aria-labelledby="input-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="input-heading" class="panel-title">Bulk Identifier Input</h2>
+          <p class="panel-hint">Paste one CIN or LLPIN per line. Blank lines are skipped; uppercase conversion and outer-space trimming are applied safely.</p>
+        </div>
+        <span id="live-count" class="live-count" aria-live="polite">0 identifiers entered</span>
+      </div>
+
+      <label for="identifier-input" class="visually-hidden">Enter CINs and LLPINs, one per line</label>
+      <textarea
+        id="identifier-input"
+        class="bulk-textarea"
+        rows="7"
+        spellcheck="false"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="characters"
+        placeholder="Paste CINs or LLPINs, one per line...&#10;&#10;Examples:&#10;L17110MH1973PLC019786&#10;AAA-1234"
+      ></textarea>
+
+      <div class="input-actions">
+        <div class="actions-left">
+          <button type="button" id="check-btn" class="btn btn-primary">Check Numbers</button>
+          <button type="button" id="example-btn" class="btn btn-secondary">Load Example</button>
+          <button type="button" id="clear-btn" class="btn btn-ghost">Clear</button>
+        </div>
+        <span class="shortcut-hint">Tip: Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to check · Up to 10,000 lines</span>
+      </div>
+
+      <div id="input-feedback" class="feedback-banner" role="alert" hidden></div>
+    </section>
+
+    <div id="stale-banner" class="stale-banner" role="status" aria-live="polite" hidden>
+      <span class="stale-text">Input has changed since the last check. Results below are from your previous run.</span>
+      <button type="button" id="recheck-btn" class="btn btn-secondary btn-sm">Re-check Now</button>
+    </div>
+
+    <section id="results-section" class="results-section" aria-labelledby="results-heading">
+      <div id="empty-state" class="panel empty-state">
+        <h2 id="empty-state-title" class="empty-state-title">No results yet</h2>
+        <p class="empty-state-text">
+          Paste one or more CINs or LLPINs above and select <strong>Check Numbers</strong>, or click <strong>Load Example</strong> to try a mixed batch of valid, historical, warning, and invalid identifiers.
+        </p>
+      </div>
+
+      <div id="results-content" hidden>
+        <div class="results-header">
+          <div>
+            <h2 id="results-heading" class="panel-title">Validation Results</h2>
+            <p id="results-meta" class="results-meta"></p>
+          </div>
+          <div class="results-export-actions">
+            <button type="button" id="copy-all-btn" class="btn btn-secondary btn-sm">Copy Visible</button>
+            <button type="button" id="export-csv-btn" class="btn btn-secondary btn-sm">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="summary-grid" role="region" aria-label="Validation summary">
+          <div class="summary-card">
+            <span class="summary-label">Total Checked</span>
+            <span id="stat-total" class="summary-value">0</span>
+          </div>
+          <div class="summary-card summary-valid">
+            <span class="summary-label">Valid Format</span>
+            <span id="stat-valid" class="summary-value">0</span>
+          </div>
+          <div class="summary-card summary-review">
+            <span class="summary-label">Needs Review</span>
+            <span id="stat-review" class="summary-value">0</span>
+          </div>
+          <div class="summary-card summary-invalid">
+            <span class="summary-label">Invalid</span>
+            <span id="stat-invalid" class="summary-value">0</span>
+          </div>
+        </div>
+
+        <div id="truncation-banner" class="warning-banner" role="alert" hidden></div>
+
+        <div class="filter-bar" role="tablist" aria-label="Filter results by status">
+          <button type="button" class="filter-tab is-active" role="tab" aria-selected="true" data-filter="all">
+            All <span id="filter-count-all" class="filter-count">0</span>
+          </button>
+          <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="valid">
+            Valid <span id="filter-count-valid" class="filter-count">0</span>
+          </button>
+          <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="needs_review">
+            Needs Review <span id="filter-count-review" class="filter-count">0</span>
+          </button>
+          <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="invalid">
+            Invalid <span id="filter-count-invalid" class="filter-count">0</span>
+          </button>
+        </div>
+
+        <div id="results-panel" class="panel results-table-panel">
+          <div id="no-filter-matches" class="empty-filter-state" hidden>
+            <p id="no-filter-text">No identifiers match the selected filter.</p>
+            <button type="button" id="reset-filter-btn" class="btn btn-secondary btn-sm">Show All Results</button>
+          </div>
+
+          <div class="table-wrapper" id="table-wrapper">
+            <table class="results-table" aria-label="Detailed CIN and LLPIN validation results">
+              <thead>
+                <tr>
+                  <th scope="col" class="col-line">Line</th>
+                  <th scope="col" class="col-id">Identifier</th>
+                  <th scope="col" class="col-type">Type</th>
+                  <th scope="col" class="col-status">Status</th>
+                  <th scope="col" class="col-summary">Key Details / Issue</th>
+                  <th scope="col" class="col-action"><span class="visually-hidden">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="results-tbody"></tbody>
+            </table>
+          </div>
+
+          <div id="pagination-bar" class="pagination-bar" hidden>
+            <span id="pagination-info" class="pagination-info"></span>
+            <div class="pagination-actions">
+              <button type="button" id="show-more-btn" class="btn btn-secondary btn-sm">Show More</button>
+              <button type="button" id="show-all-btn" class="btn btn-ghost btn-sm">Show All</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-section" aria-labelledby="guide-heading">
+      <h2 id="guide-heading" class="section-heading">CIN &amp; LLPIN Format Guide</h2>
+      <p class="section-intro">
+        Reference guide to the structure of domestic corporate identifiers issued by the Ministry of Corporate Affairs (MCA).
+      </p>
+
+      <div class="guide-grid">
+        <article class="panel guide-card">
+          <h3 class="guide-title">CIN — 21-Character Company Identifier</h3>
+          <p class="guide-example" aria-label="Example CIN broken into segments">
+            <code>L</code> <span class="sep">|</span>
+            <code>17110</code> <span class="sep">|</span>
+            <code>MH</code> <span class="sep">|</span>
+            <code>1973</code> <span class="sep">|</span>
+            <code>PLC</code> <span class="sep">|</span>
+            <code>019786</code>
+          </p>
+          <dl class="guide-list">
+            <div>
+              <dt>Position 1 — Listing Status</dt>
+              <dd><code>L</code> (Listed) or <code>U</code> (Unlisted).</dd>
+            </div>
+            <div>
+              <dt>Positions 2–6 — Industry Code</dt>
+              <dd>5-digit NIC economic activity code assigned at incorporation. Legacy CINs may reflect older NIC schedules or prior business activity, so this tool displays the code without guessing an industry label.</dd>
+            </div>
+            <div>
+              <dt>Positions 7–8 — State / UT Code</dt>
+              <dd>2-letter ROC jurisdiction code (e.g., <code>MH</code>, <code>DL</code>, <code>KA</code>). Historical codes like <code>OR</code>, <code>UR</code>, <code>DD</code>, and dual codes like <code>TG</code>/<code>TS</code> remain valid.</dd>
+            </div>
+            <div>
+              <dt>Positions 9–12 — Incorporation Year</dt>
+              <dd>4-digit calendar year. Early active CINs date back to the 1850s under the Joint Stock Companies Act, 1850.</dd>
+            </div>
+            <div>
+              <dt>Positions 13–15 — Company Class</dt>
+              <dd>3-letter ownership/category code such as <code>PTC</code>, <code>PLC</code>, <code>OPC</code>, <code>GOI</code>, <code>SGC</code>, <code>FTC</code>, <code>NPL</code>, <code>ULL</code>, <code>ULT</code>, <code>GAP</code>, <code>GAT</code>, or <code>FLC</code>.</dd>
+            </div>
+            <div>
+              <dt>Positions 16–21 — Registration No.</dt>
+              <dd>6-digit sequential number issued by the Registrar of Companies.</dd>
+            </div>
+          </dl>
+        </article>
+
+        <article class="panel guide-card">
+          <h3 class="guide-title">LLPIN — Domestic LLP Identifier</h3>
+          <p class="guide-example" aria-label="Example LLPIN broken into segments">
+            <code>AAA</code> <span class="sep">|</span>
+            <code>-</code> <span class="sep">|</span>
+            <code>1234</code>
+          </p>
+          <dl class="guide-list">
+            <div>
+              <dt>First 3 Characters — Series Prefix</dt>
+              <dd>3 uppercase ASCII letters assigned sequentially (e.g., <code>AAA</code>, <code>AAB</code>, <code>ACA</code>).</dd>
+            </div>
+            <div>
+              <dt>Separator</dt>
+              <dd>Required standard ASCII hyphen (<code>-</code>).</dd>
+            </div>
+            <div>
+              <dt>Last 4 Characters — Sequence No.</dt>
+              <dd>4 numeric digits within the series (e.g., <code>1234</code>).</dd>
+            </div>
+            <div>
+              <dt>What LLPIN does not encode</dt>
+              <dd>Unlike a CIN, an LLPIN does not encode state, incorporation year, industry, or listing status. It remains unchanged even if the LLP shifts its registered office between states.</dd>
+            </div>
+          </dl>
+
+          <h4 class="guide-subtitle">Related Identifiers (Out of Scope)</h4>
+          <p class="guide-note">
+            Foreign entities operating in India receive distinct registration numbers: <strong>FCRN</strong> (Foreign Company Registration Number, e.g., <code>F01234</code>) and <strong>FLLPIN</strong> (Foreign LLPIN). Neither follows domestic CIN or LLPIN structure; this tool flags them for review on the MCA portal.
+          </p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-disclaimer">
+        This tool validates and decodes identification number formats. It does not verify whether an entity is registered, active or legally compliant with the Ministry of Corporate Affairs.
+      </p>
+      <p class="footer-meta">
+        Independent recruitment assignment utility (not an official FileSure product). Rules documented in <code>docs/research.md</code> referencing MCA, MoSPI (NIC-2004/2008), Daman &amp; Diu VAT state codes, and verified corporate records.
+      </p>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
